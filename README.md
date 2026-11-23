@@ -16,14 +16,6 @@ UniShuttle is a client-server application. Students see shuttle positions on a m
 - Data stored in an embedded H2 database through JDBC.
 - A bus with no update for 30 seconds is shown as offline (grey on the map).
 
-### Out of scope (future work)
-
-- Real GPS devices (positions come from a simulator).
-- GPS error correction (map matching, Kalman filtering).
-- Buffering and reconnection during network outages.
-- ETA based on measured speed or traffic (the current ETA assumes 30 km/h).
-- Web or mobile clients.
-
 Simulated positions are not evidence of real-world GPS accuracy. Real device updates would need separate testing before any operational use.
 
 ## User roles
@@ -89,7 +81,7 @@ One line per command, fields separated by `;`.
 
 | Area | Choice |
 |---|---|
-| Language | Java 21 (confirm the course JDK requirement) |
+| Language | Java 21 |
 | GUI | JavaFX with FXML |
 | Networking | `java.net.Socket` / `ServerSocket`, plain text lines |
 | Database | H2 (embedded) via JDBC |
@@ -152,17 +144,15 @@ The server listens on port 5050. To reset the data, stop the server and delete t
 3. **Student:** the map shows every route, stop and active bus. Choose a route to see the ETA for each of its stops. A grey dot means the bus has sent no update for 30 seconds.
 4. **Admin:** use the Buses, Stops and Routes tabs to add or delete entries. Deleting asks for confirmation.
 
-**Demo script (about 3 minutes):** start the server → admin adds a stop → driver starts a trip → student sees the bus move and the ETA change → close the driver app and show the bus go offline after 30 seconds.
+**Demo script:** start the server → admin adds a stop → driver starts a trip → student sees the bus move and the ETA change → close the driver app and show the bus go offline after 30 seconds.
 
 ## Team and division of work
 
 | Member | Responsibilities |
 |---|---|
 | Together | Model classes and protocol, repository setup, reviewing each other's pull requests |
-| Member A | Model classes, utilities and exceptions; database and DAOs; server, broadcasting and offline timer; admin screen; tests for these |
-| Member B | Client `Connection`; login, student and driver screens; `MapCanvas`; `Simulator`; tests for these |
-
-Fill in names and GitHub usernames here.
+| Roman Kim | Model classes, utilities and exceptions; database and DAOs; server, broadcasting and offline timer; admin screen; tests for these |
+| Madina Karimova | Client `Connection`; login, student and driver screens; `MapCanvas`; `Simulator`; tests for these |
 
 ### Workflow
 
@@ -173,16 +163,6 @@ Fill in names and GitHub usernames here.
 - Agree on model classes and protocol changes before implementing them separately.
 - Until the server and client are both ready, test the server with `nc localhost 5050` and the client screens with a fake `Connection` that replays `POS` lines.
 - Never commit passwords, API keys, private credentials or real student or driver data.
-
-## Decisions to confirm
-
-With the professor:
-
-- Required Java/JDK version.
-- Whether H2 is acceptable as the database.
-- Whether a JavaFX-only client is acceptable, or some screen must use Swing (if so, only the admin screen would move to Swing).
-- Whether a simulated bus is acceptable instead of real GPS.
-- Which campus routes, stops and sample data may be used.
 
 Within the team (protocol details):
 
@@ -199,13 +179,4 @@ Within the team (protocol details):
 - JUnit 5: https://junit.org/junit5
 - Apache Maven: https://maven.apache.org
 
-**Background reading**
 
-- Cerf, V., et al. (2007). *Delay-tolerant networking architecture* (RFC 4838). https://www.rfc-editor.org/rfc/rfc4838.html
-- Google Transit. (n.d.). *GTFS Realtime best practices*. https://github.com/google/transit/blob/master/gtfs-realtime/best-practices/best-practices.md
-- GPS.gov. (n.d.). *GPS accuracy*. https://www.gps.gov/gps-accuracy
-- Pink, O., & Hummel, B. (2008). A statistical approach to map matching using road network geometry, topology and vehicular motion constraints. *Proceedings of the 11th International IEEE Conference on Intelligent Transportation Systems*, 862–867.
-
-## License
-
-No license has been selected. Until the team decides otherwise, treat the repository as a private course project.
