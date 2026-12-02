@@ -1,0 +1,189 @@
+
+package com.unishuttle.server;
+
+import com.unishuttle.model.Bus;
+import com.unishuttle.model.Route;
+import com.unishuttle.model.Stop;
+import com.unishuttle.model.User;
+import com.unishuttle.server.db.BusDao;
+import com.unishuttle.server.db.RouteDao;
+import com.unishuttle.server.db.StopDao;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+// Handles administrator operations for buses, stops and routes
+public class AdminCommandHandler {
+
+    private final BusDao busDao = new BusDao();
+    private final StopDao stopDao = new StopDao();
+    private final RouteDao routeDao = new RouteDao();
+
+    // Add a new bus
+    public List<String> addBus(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 3) throw new IllegalArgumentException("ADD_BUS requires plate and capacity.");
+
+        String plate = parts[1].trim();
+        if (plate.isBlank()) throw new IllegalArgumentException("Bus plate can not be empty");
+
+        int capacity;
+        try {
+            capacity = Integer.parseInt(parts[2]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid bus capacity.");
+        }
+
+        if (capacity <= 0) throw new IllegalArgumentException("Bus capacity must be positive ");
+
+        int newBusId = busDao.save(new Bus(0, plate, capacity));
+
+        System.out.println("New bus added: " + plate);
+        return List.of("OK;BUS_ADDED;" + newBusId);
+    }
+
+    // Delete an existing bus
+    public List<String> deleteBus(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 2) throw new IllegalArgumentException("DEL_BUS requires a bus ID ");
+
+        int busId = parsePositiveId(parts[1]);
+
+        if (!busDao.delete(busId)) throw new IllegalArgumentException("Bus not found.");
+
+        System.out.println("Bus deleted: " + busId);
+        return List.of("OK;BUS_DELETED;" + busId);
+    }
+
+    // Add a stop to an existing route
+    public List<String> addStop(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 5) throw new IllegalArgumentException("ADD_STOP requires route ID, name, latitude and longitude.");
+
+        int routeId = parsePositiveId(parts[1]);
+        String name = parts[2].trim();
+
+        if (name.isBlank()) throw new IllegalArgumentException("Stop name cannot be empty.");
+
+        double latitude;
+        double longitude;
+
+        try {
+            latitude = Double.parseDouble(parts[3]);
+            longitude = Double.parseDouble(parts[4]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid coordinates.");
+        }
+
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)) throw new IllegalArgumentException("Coordinates must be finite.");
+
+        Optional<Route> optionalRoute = routeDao.findById(routeId);
+
+        if (optionalRoute.isEmpty()) throw new IllegalArgumentException("Route not found.");
+
+        Route existingRoute = optionalRoute.get();
+
+        Stop newStop = new Stop(0, name, latitude, longitude);
+        int newStopId = stopDao.save(newStop);
+
+        List<Stop> updatedStops = new ArrayList<>(existingRoute.getStops());
+        updatedStops.add(new Stop(newStopId, name, latitude, longitude));
+
+        boolean updated = routeDao.update(new Route(routeId, existingRoute.getName(), updatedStops));
+
+        if (!updated) {
+            stopDao.delete(newStopId);
+            throw new IllegalStateException("Could not update route with the new stop");
+        }
+
+        System.out.println("New stop added: " + name);
+        return List.of("OK;STOP_ADDED;" + newStopId);
+    }
+
+    // Delete an existing stop
+    public List<String> deleteStop(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 2) throw new IllegalArgumentException("DEL_STOP requires a stop ID.");
+
+        int stopId = parsePositiveId(parts[1]);
+
+        if (!stopDao.delete(stopId)) throw new IllegalArgumentException("Stop not found.");
+
+        System.out.println("Stop deleted: " + stopId);
+        return List.of("OK;STOP_DELETED;" + stopId);
+    }
+
+    // Add a new route using existing stops
+    public List<String> addRoute(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 3) throw new IllegalArgumentException("ADD_ROUTE requires route name and stop IDs.");
+
+        String routeName = parts[1].trim();
+
+        if (routeName.isBlank()) throw new IllegalArgumentException("Route name cannot be empty.");
+        if (parts[2].isBlank()) throw new IllegalArgumentException("A route must contain at least one stop.");
+
+        String[] stopIdValues = parts[2].split(",", -1);
+
+        List<Stop> stops = new ArrayList<>();
+        Set<Integer> seenStopIds = new HashSet<>();
+
+        for (String value : stopIdValues) {
+            int stopId = parsePositiveId(value.trim());
+
+            if (!seenStopIds.add(stopId)) throw new IllegalArgumentException("Duplicate stop ID: " + stopId);
+
+            Optional<Stop> optionalStop = stopDao.findById(stopId);
+
+            if (optionalStop.isEmpty()) throw new IllegalArgumentException("Stop not found: " + stopId);
+
+            stops.add(optionalStop.get());
+        }
+
+        int newRouteId = routeDao.save(new Route(0, routeName, stops));
+
+        System.out.println("New route added: " + routeName);
+        return List.of("OK;ROUTE_ADDED;" + newRouteId);
+    }
+
+    // Delete an existing route
+    public List<String> deleteRoute(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 2) throw new IllegalArgumentException("DEL_ROUTE requires a route ID");
+
+        int routeId = parsePositiveId(parts[1]);
+
+        if (!routeDao.delete(routeId)) throw new IllegalArgumentException("Route not found");
+
+        System.out.println("Route deleted: " + routeId);
+        return List.of("OK;ROUTE_DELETED;" + routeId);
+    }
+
+    // Check administrator permissions
+    private void requireAdmin(User user) {
+        if (user == null || !"ADMIN".equalsIgnoreCase(user.getRole())) {
+            throw new IllegalStateException("You do not have permission");
+        }
+    }
+
+    // Validate a positive database ID
+    private int parsePositiveId(String value) {
+        try {
+            int id = Integer.parseInt(value);
+            if (id <= 0) throw new IllegalArgumentException("ID must be positive");
+            return id;
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid ID");
+        }
+    }
+}
