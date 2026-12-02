@@ -138,17 +138,26 @@ public class ClientHandler implements Runnable {
                 case "ADD_BUS":
                     return adminCommandHandler.addBus(authenticatedUser, parts);
 
+                case "UPDATE_BUS":
+                    return adminCommandHandler.updateBus(authenticatedUser, parts);
+
                 case "DEL_BUS":
                     return adminCommandHandler.deleteBus(authenticatedUser, parts);
 
                 case "ADD_STOP":
                     return adminCommandHandler.addStop(authenticatedUser, parts);
 
+                case "UPDATE_STOP":
+                     return adminCommandHandler.updateStop(authenticatedUser, parts);
+
                 case "DEL_STOP":
                     return adminCommandHandler.deleteStop(authenticatedUser, parts);
 
                 case "ADD_ROUTE":
                     return adminCommandHandler.addRoute(authenticatedUser, parts);
+
+                case "UPDATE_ROUTE":
+                     return adminCommandHandler.updateRoute(authenticatedUser, parts);
 
                 case "DEL_ROUTE":
                     return adminCommandHandler.deleteRoute(authenticatedUser, parts);

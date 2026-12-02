@@ -1,3 +1,4 @@
+
 package com.unishuttle.server.db;
 
 import org.junit.jupiter.api.Test;
@@ -14,10 +15,10 @@ class DatabaseInitializationTest {
     @Test
     void shouldInitializeDatabaseSuccessfully() throws Exception {
 
-        Database database = Database.getInstance();
+        // Use a fresh in-memory database for this test
+        Database database = new Database("jdbc:h2:mem:unishuttle_initialization_test");
 
         try {
-            // Initialize database and execute SQL 
             database.initialize();
 
             Connection connection = database.getConnection();
@@ -25,10 +26,10 @@ class DatabaseInitializationTest {
             assertNotNull(connection);
 
             // Verify sample users
-            assertEquals(3, count(connection, "SELECT COUNT(*) FROM users " + "WHERE username IN ('student1', 'driver1', 'admin1')"));
+            assertEquals(3, count(connection, "SELECT COUNT(*) FROM users WHERE username IN ('student1', 'driver1', 'admin1')"));
 
             // Verify sample buses
-            assertEquals(3, count(connection, "SELECT COUNT(*) FROM buses " + "WHERE plate IN ('01 A 001 AA', '01 A 002 AA', '01 A 003 AA')"));
+            assertEquals(3, count(connection, "SELECT COUNT(*) FROM buses WHERE plate IN ('01 A 001 AA', '01 A 002 AA', '01 A 003 AA')"));
 
             // Verify stops
             assertEquals(6, count(connection, "SELECT COUNT(*) FROM stops"));
@@ -44,14 +45,9 @@ class DatabaseInitializationTest {
         }
     }
 
-    private int count(Connection connection, String sql)
-            throws Exception {
-
-        try (Statement statement = connection.createStatement();
-             ResultSet result = statement.executeQuery(sql)) {
-
+    private int count(Connection connection, String sql) throws Exception {
+        try (Statement statement = connection.createStatement(); ResultSet result = statement.executeQuery(sql)) {
             result.next();
-
             return result.getInt(1);
         }
     }

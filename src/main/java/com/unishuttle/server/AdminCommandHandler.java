@@ -47,7 +47,36 @@ public class AdminCommandHandler {
         return List.of("OK;BUS_ADDED;" + newBusId);
     }
 
-    // Delete an existing bus
+    // Update an existing bus
+    public List<String> updateBus(User user, String[] parts) throws SQLException {
+    requireAdmin(user);
+
+    if (parts.length != 4) throw new IllegalArgumentException("UPDATE_BUS requires bus ID, plate and capacity.");
+
+    int busId = parsePositiveId(parts[1]);
+    String plate = parts[2].trim();
+
+    if (plate.isBlank()) throw new IllegalArgumentException("Bus plate cannot be empty.");
+
+    int capacity;
+
+    try {
+        capacity = Integer.parseInt(parts[3]);
+    } catch (NumberFormatException e) {
+        throw new IllegalArgumentException("Invalid bus capacity.");
+    }
+
+    if (capacity <= 0) throw new IllegalArgumentException("Bus capacity must be positive.");
+
+    Bus updatedBus = new Bus(busId, plate, capacity);
+
+    if (!busDao.update(updatedBus)) throw new IllegalArgumentException("Bus not found.");
+
+    System.out.println("Bus updated: " + busId);
+
+    return List.of("OK;BUS_UPDATED;" + busId);
+}
+     // Delete an existing bus
     public List<String> deleteBus(User user, String[] parts) throws SQLException {
         requireAdmin(user);
 
@@ -107,6 +136,39 @@ public class AdminCommandHandler {
         return List.of("OK;STOP_ADDED;" + newStopId);
     }
 
+
+        // Update an existing stop
+    public List<String> updateStop(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 5) throw new IllegalArgumentException("UPDATE_STOP requires stop ID, name, latitude and longitude.");
+
+        int stopId = parsePositiveId(parts[1]);
+        String name = parts[2].trim();
+
+        if (name.isBlank()) throw new IllegalArgumentException("Stop name cannot be empty.");
+
+        double latitude;
+        double longitude;
+
+        try {
+            latitude = Double.parseDouble(parts[3]);
+            longitude = Double.parseDouble(parts[4]);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid coordinates.");
+        }
+
+        if (!Double.isFinite(latitude) || !Double.isFinite(longitude)) throw new IllegalArgumentException("Coordinates must be finite.");
+
+        Stop updatedStop = new Stop(stopId, name, latitude, longitude);
+
+        if (!stopDao.update(updatedStop)) throw new IllegalArgumentException("Stop not found.");
+
+        System.out.println("Stop updated: " + stopId);
+
+        return List.of("OK;STOP_UPDATED;" + stopId);
+    }
+
     // Delete an existing stop
     public List<String> deleteStop(User user, String[] parts) throws SQLException {
         requireAdmin(user);
@@ -153,6 +215,44 @@ public class AdminCommandHandler {
 
         System.out.println("New route added: " + routeName);
         return List.of("OK;ROUTE_ADDED;" + newRouteId);
+    }
+
+    // Update an existing route
+    public List<String> updateRoute(User user, String[] parts) throws SQLException {
+        requireAdmin(user);
+
+        if (parts.length != 4) throw new IllegalArgumentException("UPDATE_ROUTE requires route ID, name and stop IDs.");
+
+        int routeId = parsePositiveId(parts[1]);
+        String routeName = parts[2].trim();
+
+        if (routeName.isBlank()) throw new IllegalArgumentException("Route name cannot be empty.");
+        if (parts[3].isBlank()) throw new IllegalArgumentException("A route must contain at least one stop.");
+
+        String[] stopIdValues = parts[3].split(",", -1);
+
+        List<Stop> stops = new ArrayList<>();
+        Set<Integer> seenStopIds = new HashSet<>();
+
+        for (String value : stopIdValues) {
+            int stopId = parsePositiveId(value.trim());
+
+            if (!seenStopIds.add(stopId)) throw new IllegalArgumentException("Duplicate stop ID: " + stopId);
+
+            Optional<Stop> optionalStop = stopDao.findById(stopId);
+
+            if (optionalStop.isEmpty()) throw new IllegalArgumentException("Stop not found: " + stopId);
+
+            stops.add(optionalStop.get());
+        }
+
+        Route updatedRoute = new Route(routeId, routeName, stops);
+
+        if (!routeDao.update(updatedRoute)) throw new IllegalArgumentException("Route not found.");
+
+        System.out.println("Route updated: " + routeId);
+
+        return List.of("OK;ROUTE_UPDATED;" + routeId);
     }
 
     // Delete an existing route
