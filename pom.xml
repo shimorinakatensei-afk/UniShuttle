@@ -78,7 +78,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>com.unishuttle.client.ClientMain</mainClass>
+                    <mainClass>com.unishuttle.client.AdminDashboardPreview</mainClass>
                 </configuration>
             </plugin>
 

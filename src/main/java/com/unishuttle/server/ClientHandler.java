@@ -120,6 +120,7 @@ public class ClientHandler implements Runnable {
 
         try {
             switch (command) {
+
                 case "LOGIN":
                     return login(parts);
 
@@ -131,6 +132,12 @@ public class ClientHandler implements Runnable {
 
                 case "BUSES":
                     return getBuses();
+
+                case "ALL_STOPS":
+                    return adminCommandHandler.getAllStops(authenticatedUser);
+
+                case "ADMIN_ROUTES":
+                    return adminCommandHandler.getAdminRoutes(authenticatedUser);
 
                 case "POS":
                     return updatePosition(parts);
@@ -148,7 +155,7 @@ public class ClientHandler implements Runnable {
                     return adminCommandHandler.addStop(authenticatedUser, parts);
 
                 case "UPDATE_STOP":
-                     return adminCommandHandler.updateStop(authenticatedUser, parts);
+                    return adminCommandHandler.updateStop(authenticatedUser, parts);
 
                 case "DEL_STOP":
                     return adminCommandHandler.deleteStop(authenticatedUser, parts);
@@ -157,7 +164,7 @@ public class ClientHandler implements Runnable {
                     return adminCommandHandler.addRoute(authenticatedUser, parts);
 
                 case "UPDATE_ROUTE":
-                     return adminCommandHandler.updateRoute(authenticatedUser, parts);
+                    return adminCommandHandler.updateRoute(authenticatedUser, parts);
 
                 case "DEL_ROUTE":
                     return adminCommandHandler.deleteRoute(authenticatedUser, parts);
@@ -211,6 +218,7 @@ public class ClientHandler implements Runnable {
         }
 
         responses.add("END");
+
         return responses;
     }
 
@@ -237,6 +245,7 @@ public class ClientHandler implements Runnable {
         }
 
         responses.add("END");
+
         return responses;
     }
 
@@ -253,6 +262,7 @@ public class ClientHandler implements Runnable {
         }
 
         responses.add("END");
+
         return responses;
     }
 
