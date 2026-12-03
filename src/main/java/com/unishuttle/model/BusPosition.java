@@ -12,18 +12,17 @@ public class BusPosition {
     private static final long OFFLINE_TIMEOUT_SECONDS = 30;
 
     // Constructor
-    public BusPosition(int busId, double latitude,
-                       double longitude, Instant updatedAt) {
+    public BusPosition(int busId, double latitude, double longitude, Instant updatedAt) {
 
         if (busId <= 0) {
             throw new IllegalArgumentException("Bus ID must be positive ");
         }
 
-        if (latitude < -90 || latitude > 90) {
+        if (!Double.isFinite(latitude) || latitude < -90 || latitude > 90) {
             throw new IllegalArgumentException("Invalid latitude");
         }
 
-        if (longitude < -180 || longitude > 180) {
+        if (!Double.isFinite(longitude) || longitude < -180 || longitude > 180) {
             throw new IllegalArgumentException("Invalid longitude");
         }
 
