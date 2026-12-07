@@ -33,8 +33,7 @@ public class DriverController implements Simulator.StatusListener {
     @FXML
     private Label statusLabel;
 
-    // The combo boxes show text; these lists hold the matching objects
-    // at the same index
+    // the combo boxes show text
     private final List<Bus> buses = new ArrayList<>();
     private final List<Route> routes = new ArrayList<>();
 
@@ -52,7 +51,7 @@ public class DriverController implements Simulator.StatusListener {
         loader.start();
     }
 
-    // Runs on the loader thread
+    // runs on the loader thread
     private void loadData() {
         try {
             Connection connection = ClientMain.getConnection();
@@ -121,7 +120,7 @@ public class DriverController implements Simulator.StatusListener {
         setTripRunning(false);
     }
 
-    // While a trip runs, the driver cannot change bus or route
+    // while a trip runs, the driver cannot change bus or route
     private void setTripRunning(boolean running) {
         startButton.setDisable(running);
         stopButton.setDisable(!running);
@@ -129,7 +128,6 @@ public class DriverController implements Simulator.StatusListener {
         routeBox.setDisable(running);
     }
 
-    // Called by the Simulator thread, so we switch to the JavaFX thread
     @Override
     public void onStatus(String message) {
         Platform.runLater(() -> statusLabel.setText(message));

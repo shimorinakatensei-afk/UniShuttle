@@ -2,15 +2,15 @@ package com.unishuttle.client;
 
 import javafx.application.Application; // class that JavaFX app extends
 import javafx.fxml.FXMLLoader; // reads fxml file and builds a screen for it
-import javafx.scene.Parent; 
-import javafx.scene.Scene; 
-import javafx.stage.Stage; 
+import javafx.scene.Parent; // top element of the screen
+import javafx.scene.Scene; // the content shown in the window
+import javafx.stage.Stage; // the window
 
-import java.io.IOException;
-import java.net.URL;
+import java.io.IOException; // error type for smth like "file couldnt be found"
+import java.net.URL; // the location of the .fxml file
 
 public class ClientMain extends Application {
-
+    // the port server listens to
     public static final int SERVER_PORT = 5050;
 
     private static Stage stage;
@@ -27,7 +27,7 @@ public class ClientMain extends Application {
         showScreen("login.fxml");
     }
 
-    // Loads /fxml/<name> and shows it in the window
+    // loads /fxml/<name> and shows it in the window
     public static void showScreen(String fxmlName) throws IOException {
         URL location = ClientMain.class.getResource("/fxml/" + fxmlName);
 
@@ -41,12 +41,12 @@ public class ClientMain extends Application {
         stage.show();
     }
 
-    // True if the FXML file for a screen exists (the admin screen may not exist yet)
+    // true if the fxml file for a screen exists 
     public static boolean hasScreen(String fxmlName) {
         return ClientMain.class.getResource("/fxml/" + fxmlName) != null;
     }
 
-
+    // sharing the connection
     public static synchronized Connection getConnection() {
         return connection;
     }
@@ -60,7 +60,7 @@ public class ClientMain extends Application {
             connection.close();
         }
     }
-
+    // main function
     public static void main(String[] args) {
         launch(args);
     }

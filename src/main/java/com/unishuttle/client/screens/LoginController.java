@@ -30,7 +30,7 @@ public class LoginController {
     @FXML
     private Label messageLabel;
 
-    // Called when the button is clicked or Enter is pressed
+    // called when the button is clicked or Enter is pressed
     @FXML
     private void onLogin() {
         String server = serverField.getText().trim();
@@ -46,13 +46,12 @@ public class LoginController {
         loginButton.setDisable(true);
         messageLabel.setText("Connecting...");
 
-        // Network work runs on its own thread so the window does not freeze
         Thread loginThread = new Thread(() -> login(server, username, password), "login");
         loginThread.setDaemon(true);
         loginThread.start();
     }
 
-    // Returns an error message, or null when the input is fine
+    // returns an error message, or null when the input is fine
     static String validate(String server, String username, String password) {
         if (server.isEmpty()) {
             return "Please enter the server address.";
@@ -60,34 +59,34 @@ public class LoginController {
         if (username.isEmpty() || password.isEmpty()) {
             return "Please enter your username and password.";
         }
-        // ';' separates fields in our protocol, so it cannot be part of a value
+
         if (username.contains(";") || password.contains(";")) {
             return "Username and password cannot contain ';'.";
         }
         return null;
     }
 
-    // Runs on the login thread, never on the JavaFX thread
+    // runs on the login thread
     private void login(String server, String username, String password) {
         try {
             Connection connection = connectTo(server);
             String role = ServerData.login(connection, username, password);
 
-            // Only the JavaFX thread may change the screen
+            // only the JavaFX thread can change the screen
             Platform.runLater(() -> openScreenFor(role));
 
         } catch (LoginException e) {
             Platform.runLater(() -> showError(e.getMessage()));
 
         } catch (IOException e) {
-            // Forget the broken connection so the next try connects again
+            // forget the broken connection so the next try connects again
             ClientMain.setConnection(null);
             Platform.runLater(() -> showError("Cannot reach the server at " + server + ":"
                     + ClientMain.SERVER_PORT + ". Is it running?"));
         }
     }
 
-    // Reuses the open connection after a wrong password, otherwise connects
+    // reuses the open connection after a wrong password, in a good case connects
     private Connection connectTo(String server) throws IOException {
         Connection connection = ClientMain.getConnection();
 

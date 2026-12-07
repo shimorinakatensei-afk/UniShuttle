@@ -11,28 +11,19 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Asks the server for data and turns its text replies into model objects.
- *
- * Every method here waits for the network, so call them on a background thread,
- * never on the JavaFX thread.
- */
 public final class ServerData {
 
     private ServerData() {
-        // Only static methods: no objects of this class
+        // only static methods
     }
 
-    // ---------- Requests ----------
-
-    /** Sends LOGIN;user;pass and returns the role (STUDENT, DRIVER or ADMIN). */
     public static String login(Connection connection, String username, String password)
             throws IOException, LoginException {
         String reply = connection.request(Protocol.LOGIN + ";" + username + ";" + password);
         return parseLoginReply(reply);
     }
 
-    /** Sends BUSES and returns every bus. */
+    // sends busses 
     public static List<Bus> loadBuses(Connection connection) throws IOException {
         List<Bus> buses = new ArrayList<>();
         for (String line : connection.requestList(Protocol.BUSES)) {
@@ -41,10 +32,7 @@ public final class ServerData {
         return buses;
     }
 
-    /**
-     * Sends ROUTES, then STOPS;routeId for each route, so every Route comes back
-     * with its real stops (names and ids), not just coordinates.
-     */
+
     public static List<Route> loadRoutes(Connection connection) throws IOException {
         List<Route> routes = new ArrayList<>();
         for (String routeLine : connection.requestList(Protocol.ROUTES)) {
@@ -61,9 +49,6 @@ public final class ServerData {
         return routes;
     }
 
-    // ---------- Parsing (package-private and static so they can be unit-tested) ----------
-
-    /** "OK;DRIVER" -> "DRIVER"; "ERR;message" -> LoginException(message). */
     static String parseLoginReply(String reply) throws IOException, LoginException {
         if (reply.startsWith("OK;")) {
             return reply.substring(3).trim().toUpperCase();
@@ -74,7 +59,6 @@ public final class ServerData {
         throw new IOException("Unexpected reply to LOGIN: " + reply);
     }
 
-    /** "BUS;id;plate;capacity" -> Bus */
     static Bus parseBus(String line) throws IOException {
         String[] parts = split(line, "BUS", 4);
         try {
@@ -84,7 +68,6 @@ public final class ServerData {
         }
     }
 
-    /** "STOP;id;name;lat;lon" -> Stop */
     static Stop parseStop(String line) throws IOException {
         String[] parts = split(line, "STOP", 5);
         try {
@@ -95,9 +78,6 @@ public final class ServerData {
         }
     }
 
-    // ---------- Helpers ----------
-
-    /** Splits a line with Protocol.parse and checks its name and number of fields. */
     private static String[] split(String line, String expectedName, int fieldCount)
             throws IOException {
         try {

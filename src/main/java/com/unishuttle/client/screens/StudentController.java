@@ -45,7 +45,7 @@ public class StudentController implements PositionListener {
     private void initialize() {
         statusLabel.setText("Loading routes...");
 
-        // Observer pattern: from now on the connection tells us about every bus
+        // observer pattern
         ClientMain.getConnection().addListener(this);
 
         Thread loader = new Thread(this::loadRoutes, "student-load");
@@ -53,7 +53,7 @@ public class StudentController implements PositionListener {
         loader.start();
     }
 
-    // Runs on the loader thread
+    // runs on the loader thread
     private void loadRoutes() {
         try {
             List<Route> loaded = ServerData.loadRoutes(ClientMain.getConnection());
@@ -80,17 +80,15 @@ public class StudentController implements PositionListener {
         statusLabel.setText("Waiting for buses...");
     }
 
-    // Called when the student picks another route
+    // is called when the student picks another route
     @FXML
     private void onRouteChosen() {
         updateEtas();
     }
 
-    // ---------- PositionListener (called on the reader thread) ----------
-
     @Override
     public void onPosition(BusPosition position) {
-        // Only the JavaFX thread may change the screen
+        // only the JavaFX thread may change the screen
         Platform.runLater(() -> {
             mapCanvas.updateBus(position);
             statusLabel.setText("Last update: bus " + position.getBusId()
@@ -108,9 +106,6 @@ public class StudentController implements PositionListener {
         });
     }
 
-    // ---------- Arrival times ----------
-
-    // For every stop of the chosen route: the closest online bus and its ETA
     private void updateEtas() {
         etaList.getItems().clear();
 

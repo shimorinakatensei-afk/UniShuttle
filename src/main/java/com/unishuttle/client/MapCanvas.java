@@ -38,7 +38,7 @@ public class MapCanvas extends Canvas {
     // buses the server reported as offline
     private final Set<Integer> offlineBuses = new HashSet<>();
 
-    // The area of the world that is shown, computed from the routes and stops
+    // the area of the world that is shown, computed from the routes and stops
     private double minLat, maxLat, minLon, maxLon;
 
     public MapCanvas() {
@@ -47,13 +47,12 @@ public class MapCanvas extends Canvas {
 
     public MapCanvas(double width, double height) {
         super(width, height);
-        // Redraw whenever the canvas changes size
+        // redraw whenever the canvas changes size
         widthProperty().addListener((obs, oldValue, newValue) -> redraw());
         heightProperty().addListener((obs, oldValue, newValue) -> redraw());
         redraw();
     }
 
-    /** Draws each route as a line through its stops, and shows all their stops. */
     public void setRoutes(List<Route> newRoutes) {
         routes.clear();
         Map<Integer, Stop> allStops = new LinkedHashMap<>();   // by id, so a shared stop is drawn once
@@ -72,7 +71,6 @@ public class MapCanvas extends Canvas {
         redraw();
     }
 
-    /** The buses that are not offline, for the arrival-time list. */
     public List<BusPosition> getOnlineBuses() {
         List<BusPosition> online = new ArrayList<>();
         for (BusPosition bus : buses.values()) {
@@ -189,7 +187,6 @@ public class MapCanvas extends Canvas {
         return true;
     }
 
-    /** Turns a (lat, lon) into an (x, y) pixel on this canvas. */
     double[] toPixel(double lat, double lon) {
         return toPixel(lat, lon, minLat, maxLat, minLon, maxLon, getWidth(), getHeight());
     }
@@ -201,7 +198,6 @@ public class MapCanvas extends Canvas {
 
         double spanX = (maxLon - minLon) * lonFactor;
         double spanY = maxLat - minLat;
-        // Avoid dividing by zero when everything is on one point or one line
         if (spanX < 1e-9) spanX = 1e-9;
         if (spanY < 1e-9) spanY = 1e-9;
 
@@ -209,7 +205,7 @@ public class MapCanvas extends Canvas {
         double usableH = Math.max(1, height - 2 * MARGIN);
         double scale = Math.min(usableW / spanX, usableH / spanY);
 
-        // Centre the map in the free space
+        // centre the map in the free space
         double offsetX = MARGIN + (usableW - spanX * scale) / 2;
         double offsetY = MARGIN + (usableH - spanY * scale) / 2;
 

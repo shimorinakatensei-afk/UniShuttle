@@ -19,45 +19,44 @@ import java.util.concurrent.TimeUnit;
 
 public class Connection implements Runnable {
 
-    // How long request() waits for the server's answer before giving up
+    // this is how long request() waits for the server's answer before giving up
     private static final int REPLY_TIMEOUT_SECONDS = 5;
 
     private final Socket socket;
     private final BufferedReader reader;
     private final PrintWriter writer;
 
-    // Replies to our own requests. The reader thread puts lines in and
-    // request() takes them out, so we use a thread-safe queue.
+    // replies to our own request
     private final BlockingQueue<String> replies = new LinkedBlockingQueue<>();
 
-    // Everyone who wants POS and OFFLINE updates
+    // everyone who wants POS and OFFLINE updates
     private final List<PositionListener> listeners = new ArrayList<>();
 
-    // Only one request may wait for a reply at a time
+    // only one request may wait for a reply at a time
     private final Object requestLock = new Object();
 
     private boolean closed = false;
 
-    // Connects to the server and starts the reader thread
+    // connects to the server and starts the reader thread
     public Connection(String host, int port) throws IOException {
         socket = new Socket(host, port);
 
-        // Decorator pattern: each wrapper adds one feature to the stream inside it
+        // decorator pattern
         reader = new BufferedReader(new InputStreamReader(
                 socket.getInputStream(), StandardCharsets.UTF_8));
 
-        // true = flush after every println, so each line is sent at once
+        // each line is sent at once
         writer = new PrintWriter(new OutputStreamWriter(
                 socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
         Thread readerThread = new Thread(this, "connection-reader");
-        // A daemon thread does not keep the app running after the window closes
+
         readerThread.setDaemon(true);
         readerThread.start();
     }
 
 
-    // Sends one line and does not wait for an answer (used for POS)
+    // sends one line and does not wait for an answer this is for POS
     public synchronized void send(String line) throws IOException {
         if (isClosed()) {
             throw new IOException("Connection is closed.");
@@ -72,8 +71,6 @@ public class Connection implements Runnable {
 
     public String request(String command) throws IOException {
         synchronized (requestLock) {
-            // Throw away old replies nobody waited for (for example an ERR
-            // for a rejected POS), so they are not mistaken for our answer
             replies.clear();
             send(command);
             return nextReply();
@@ -100,7 +97,7 @@ public class Connection implements Runnable {
         }
     }
 
-    // Waits for the next reply from the reader thread
+    // waits for the next reply from the reader thread
     private String nextReply() throws IOException {
         try {
             String reply = replies.poll(REPLY_TIMEOUT_SECONDS, TimeUnit.SECONDS);
@@ -121,8 +118,6 @@ public class Connection implements Runnable {
     public void run() {
         try {
             String line;
-
-            // readLine() blocks until a line arrives, and returns null
             // when the server closes the connection
             while ((line = reader.readLine()) != null) {
                 handleLine(line);
@@ -137,7 +132,7 @@ public class Connection implements Runnable {
         close();
     }
 
-    // Decides where one incoming line goes
+    // cecides where one incoming line goes
     private void handleLine(String line) {
         String[] parts = line.split(";");
 
@@ -152,13 +147,13 @@ public class Connection implements Runnable {
                     break;
 
                 default:
-                    // Anything else is a reply to one of our requests
+                    // anything else is a reply to one of our requests
                     replies.add(line);
                     break;
             }
 
         } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
-            // A broken line must not stop the reader thread: skip it
+            // a broken line must be skipped
             System.err.println("Ignored bad line from server: " + line);
         }
     }
@@ -195,8 +190,6 @@ public class Connection implements Runnable {
         }
     }
 
-    // We loop over a copy, so a screen can add or remove a listener
-    // while the reader thread is notifying the others
     private List<PositionListener> copyListeners() {
         synchronized (listeners) {
             return new ArrayList<>(listeners);
@@ -208,7 +201,7 @@ public class Connection implements Runnable {
         return closed;
     }
 
-    // Closing the socket also makes readLine() in the reader thread stop
+    // closing the socket also makes readLine() in the reader thread stop
     public synchronized void close() {
         if (closed) {
             return;
