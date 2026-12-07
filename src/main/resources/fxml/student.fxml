@@ -1,0 +1,32 @@
+<?import com.unishuttle.client.MapCanvas?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.unishuttle.client.screens.StudentController">
+<top>
+<Label text="Live shuttles" style="-fx-font-size: 22; -fx-font-weight: bold;">
+<BorderPane.margin>
+<Insets top="12" left="12"/>
+</BorderPane.margin>
+</Label>
+</top>
+<center>
+<MapCanvas fx:id="mapCanvas" width="600" height="450"/>
+</center>
+<right>
+<VBox spacing="8" prefWidth="280">
+<padding>
+<Insets top="12" right="12" bottom="12" left="12"/>
+</padding>
+<Label text="Route"/>
+<ComboBox fx:id="routeBox" maxWidth="Infinity" onAction="#onRouteChosen"/>
+<Label text="Arrival times (estimate)"/>
+<ListView fx:id="etaList" prefHeight="300"/>
+<Label fx:id="statusLabel" wrapText="true"/>
+</VBox>
+</right>
+</BorderPane>

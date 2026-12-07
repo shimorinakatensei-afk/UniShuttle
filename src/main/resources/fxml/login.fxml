@@ -1,0 +1,25 @@
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" fx:controller="com.unishuttle.client.screens.LoginController" spacing="8" prefWidth="320">
+<padding>
+<Insets top="20" right="20" bottom="20" left="20"/>
+</padding>
+<Label text="UniShuttle" style="-fx-font-size: 22; -fx-font-weight: bold;"/>
+<Label text="Log in to see the shuttles"/>
+<Label text="Server"/>
+<TextField fx:id="serverField" text="localhost"/>
+<Label text="Username"/>
+<TextField fx:id="usernameField" promptText="e.g. student1"/>
+<Label text="Password"/>
+<PasswordField fx:id="passwordField"/>
+<!--
+ defaultButton="true" means pressing Enter clicks this button 
+-->
+<Button fx:id="loginButton" text="Log in" defaultButton="true" maxWidth="Infinity" onAction="#onLogin"/>
+<Label fx:id="messageLabel" wrapText="true" style="-fx-text-fill: #c0392b;"/>
+</VBox>
