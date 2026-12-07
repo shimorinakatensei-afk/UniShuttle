@@ -17,9 +17,7 @@
 <TextField fx:id="usernameField" promptText="e.g. student1"/>
 <Label text="Password"/>
 <PasswordField fx:id="passwordField"/>
-<!--
- defaultButton="true" means pressing Enter clicks this button 
--->
+
 <Button fx:id="loginButton" text="Log in" defaultButton="true" maxWidth="Infinity" onAction="#onLogin"/>
 <Label fx:id="messageLabel" wrapText="true" style="-fx-text-fill: #c0392b;"/>
 </VBox>
